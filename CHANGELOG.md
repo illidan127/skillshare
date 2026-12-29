@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.38.10](https://github.com/illidan127/skillshare/compare/v0.38.10...v0.38.10) (2026-12-29)
+## [0.38.10] - 2026-12-29
 
 
 * describe v0.38.9 and correct pages its fixes left behind ([4bc0ee0](https://github.com/illidan127/skillshare/commit/4bc0ee00d388c05c8c25f40cf41c9cf2a326ff83))
