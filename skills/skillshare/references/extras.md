@@ -134,6 +134,10 @@ Without `--prune` the synced files stay, and `sync extras` never removes them: i
 
 Collect local (non-symlinked) files from a target back into the extras source directory. Merge-mode targets get symlinks in place of collected files; copy-mode targets keep their files. Files already in source are skipped unless `--force`.
 
+On a `flatten` target, a file at the top of the target goes back to the source file it came from, and a file with a new name goes to the source root. If several source files share a name and `sync` uses one from a subfolder, an edited copy is skipped with a warning, even with `--force`. So is a file in a subfolder of the target if a source file already has its name.
+
+If the source scan fails, `collect` stops. It skips symbolic links in the source even with `--force`.
+
 ```bash
 skillshare extras collect rules
 skillshare extras collect rules --from ~/.claude/rules --dry-run
@@ -217,6 +221,8 @@ extras:
         as: GEMINI.md
         mode: prepend        # GEMINI.md keeps its content, the file goes in a block on top
 ```
+
+If `~/.codex/AGENTS.md` links to `~/.claude/CLAUDE.md`, the dashboard lists Codex as a reader even if it isn't configured. It disables import for that global file because Codex would read only the import line.
 
 A block sits between `<!-- skillshare:extra src="<source>" sha256=… -->` and
 `<!-- /skillshare:extra -->`; sync rewrites it in place when the source changes and

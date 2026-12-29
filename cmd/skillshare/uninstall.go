@@ -289,7 +289,7 @@ func movedSkillCopies(key, base string, mode *uninstallMode) ([]string, error) {
 		if dir == root || !info.IsDir() {
 			return nil
 		}
-		if info.Name() == ".git" || sourcewalk.SkipStagingDir(root, dir, info) || install.IsTrackedCheckout(dir) {
+		if info.Name() == ".git" || sourcewalk.SkipSkillDir(root, dir, info) || install.IsTrackedCheckout(dir) {
 			return filepath.SkipDir
 		}
 		if info.Name() != base {
@@ -376,7 +376,7 @@ func resolveGroupSkills(group, sourceDir string, store *install.MetadataStore, w
 		if !fi.IsDir() {
 			return nil
 		}
-		if fi.Name() == ".git" || sourcewalk.SkipStagingDir(walkRoot, path, fi) {
+		if fi.Name() == ".git" || sourcewalk.SkipSkillDir(walkRoot, path, fi) {
 			return filepath.SkipDir
 		}
 
@@ -477,7 +477,7 @@ func resolveNestedSkillDir(sourceDir, name, sourceLabel string, walk sourcewalk.
 		if path == walkRoot || !info.IsDir() {
 			return nil
 		}
-		if info.Name() == ".git" {
+		if info.Name() == ".git" || sourcewalk.SkipSkillDependencies(walkRoot, path, info) {
 			return filepath.SkipDir
 		}
 		if info.Name() == name || info.Name() == "_"+name {
@@ -526,7 +526,7 @@ func countGroupSkills(dir string) []string {
 		if path == walkRoot || !fi.IsDir() {
 			return nil
 		}
-		if fi.Name() == ".git" || sourcewalk.SkipStagingDir(walkRoot, path, fi) {
+		if fi.Name() == ".git" || sourcewalk.SkipSkillDir(walkRoot, path, fi) {
 			return filepath.SkipDir
 		}
 		if _, statErr := os.Stat(filepath.Join(path, "SKILL.md")); statErr == nil {
@@ -656,7 +656,6 @@ func cmdUninstall(args []string) error {
 				return loadErr
 			}
 			agentsDir := projectCfg.EffectiveAgentsSource(cwd)
-			opts.force = opts.force || opts.jsonOutput
 			return uninstallProjectAgents(cwd, agentsDir, opts, start)
 		}
 		return cmdUninstallProject(rest, cwd)
@@ -672,7 +671,6 @@ func cmdUninstall(args []string) error {
 
 	// Agent-only uninstall: move .md + sidecar to agent trash, then return.
 	if kind == kindAgents {
-		opts.force = opts.force || opts.jsonOutput
 		agentsDir := cfg.EffectiveAgentsSource()
 		err := cmdUninstallAgents(agentsDir, opts, config.ConfigPath(), trash.AgentTrashDir(), start)
 		return err
@@ -814,6 +812,7 @@ func printUninstallHelp() {
 			helpRow{"skillshare uninstall _team-repo", "Remove tracked repository"},
 			helpRow{"skillshare uninstall team-repo", "_ prefix is optional"},
 			helpRow{"skillshare uninstall agents tutor", "Uninstall an agent"},
+			helpRow{"skillshare uninstall agents _team", "Uninstall a tracked agent repo"},
 			helpRow{"skillshare uninstall agents --all", "Uninstall all agents"},
 			helpRow{"skillshare uninstall agents -G demo", "Uninstall all agents in demo/"},
 		),

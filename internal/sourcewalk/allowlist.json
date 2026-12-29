@@ -65,7 +65,7 @@
   },
   {
     "file": "cmd/skillshare/doctor.go",
-    "function": "findBrokenSymlinks",
+    "function": "linksWithStatError",
     "callee": "os.ReadDir",
     "root": "dir",
     "reason": "target",
@@ -545,7 +545,7 @@
   },
   {
     "file": "internal/install/install_discovery.go",
-    "function": "discoverSkillsIn",
+    "function": "scanSkillFiles",
     "callee": "filepath.Walk",
     "root": "dir",
     "reason": "clone",
@@ -1097,7 +1097,7 @@
   },
   {
     "file": "internal/sync/extras.go",
-    "function": "DiscoverExtraFiles",
+    "function": "discoverExtraFiles",
     "callee": "filepath.Walk",
     "root": "sourcePath",
     "reason": "extras",
@@ -1358,5 +1358,13 @@
     "root": "path",
     "reason": "safety",
     "note": "Find the empty source folder a target entry or record leads into, so prune keeps it"
+  },
+  {
+    "file": "internal/utils/empty_folder.go",
+    "function": "UnreadableFolderAt",
+    "callee": "os.ReadDir",
+    "root": "path",
+    "reason": "safety",
+    "note": "Find the unreadable source folder a target entry or record leads into, so prune keeps it"
   }
 ]
