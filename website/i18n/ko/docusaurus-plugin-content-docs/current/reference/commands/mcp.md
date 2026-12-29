@@ -136,7 +136,7 @@ source가 한 번 저장되기 전에 검증되며, 이후의 네이티브 파�
 | `global` | global 설정의 `mcp.servers`에서만 사용합니다. `false`이면 기본적으로 어떤 project에도 서버를 로드하지 않으며, `use`에 나열한 root만 받습니다. 기본값은 `true`입니다. [Share a server with chosen projects](#share-a-server-with-chosen-projects) 참고 |
 
 Client ID는 `claude`, `codex`, `cursor`, `vscode`, `opencode`, `kilocode`,
-`grok`, `antigravity`, `amp`, `claude-desktop`, `cline`, `copilot`, `factory`, `gemini`,
+`grok`, `antigravity`, `amp`, `claude-desktop`, `claude-desktop-3p`, `cline`, `copilot`, `factory`, `gemini`,
 `goose`, `hermes`, `junie`, `kiro`, `lmstudio`, `muse`, `openclaw`, `warp`, `windsurf`, `pi`, `omp`입니다.
 `--target`과 `--from`은 다른 명령이 Antigravity CLI를 부르는 이름인 `agy`와 `antigravity-cli`도
 `antigravity`로 받으며, source에는 `antigravity`가 저장됩니다.
@@ -169,7 +169,7 @@ servers:
 - 자격 증명(필드 이름에 token, secret, password, API key, authorization, credential이 들어가거나
   URL에 비밀번호가 있는 값)은 해당 Agent 자체 문법의 환경 변수 참조여야 합니다. 예: Claude Code는
   `${VAR}`, OpenCode는 `{env:VAR}`이며 값 전체가 참조여야 합니다. Agent의 파일이 커밋될 수
-  있으므로 평문이나 참조 앞뒤에 글자가 붙은 값은 거부됩니다. Codex, Antigravity, Claude Desktop, Goose, Junie, LM Studio, Warp는
+  있으므로 평문이나 참조 앞뒤에 글자가 붙은 값은 거부됩니다. Codex, Antigravity, Claude Desktop(`claude-desktop`, `claude-desktop-3p`), Goose, Junie, LM Studio, Warp는
   그곳의 참조를 읽지 않으므로 해당 options에는 자격 증명을 둘 수 없습니다.
 - 서버가 도달하지 않는 client의 options는 유지되며 작성되지 않습니다.
 - import는 여기에 이식 가능한 형태가 없는 Agent의 네이티브 필드를 해당 Agent의 ID 아래에 넣습니다. 예를 들어 Claude Code의 `alwaysLoad`는 `options.claude` 아래에 들어갑니다. 이름(또는 내부 이름)이 자격 증명을 나타내는 필드(`auth`, `key`, `token`, `secret`, `bearer`, `cookie` 등)와 위 규칙이 거부하는 필드는 경고와 함께 제외됩니다. `--from` 없이 가져온 파일이나 붙여넣은 텍스트, 또는 대시보드에서 **From**을 **Any Agent**로 둔 채 붙여넣은 JSON은 형식을 추측하므로, 그 네이티브 필드는 경고로 표시되고 제외됩니다.
@@ -232,6 +232,7 @@ client에서 동작합니다.
 | Antigravity (AGY) | `~/.gemini/config/mcp_config.json` | `.agents/mcp_config.json` | `mcpServers` |
 | [Amp](https://ampcode.com/docs/customize/mcp) | `~/.config/amp/settings.json` | `.amp/settings.json` | `amp.mcpServers` (literal key) |
 | [Claude Desktop](https://modelcontextprotocol.io/docs/develop/connect-local-servers) | Claude application data directory, `claude_desktop_config.json` | Global only | `mcpServers` |
+| Claude Desktop 3P | Claude 3P application data directory, `claude_desktop_config.json` | Global only | `mcpServers` |
 | [Cline](https://github.com/cline/cline/tree/main/apps/vscode/src/services/mcp) | `~/.cline/data/settings/cline_mcp_settings.json` | Global only | `mcpServers` |
 | [Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers) | `~/.copilot/mcp-config.json` | `.github/mcp.json` | `mcpServers` |
 | [Factory Droid](https://docs.factory.ai/harness/mcp) | `~/.factory/mcp.json` | `.factory/mcp.json` | `mcpServers` |
@@ -299,7 +300,9 @@ mode에서는 프로젝트에 MCP 파일이 있거나 client가 전역적으로 
   않습니다.
 - Claude Desktop 파일 동기화는 macOS와 Windows에서 **stdio만** 지원합니다.
   디렉터리는 macOS에서 `~/Library/Application Support/Claude`, Windows에서
-  `%APPDATA%/Claude`입니다. 원격 커넥터는 애플리케이션에서 구성하세요.
+  `%APPDATA%/Claude`입니다. `claude-desktop-3p`는 같은 형식으로 macOS의
+  `~/Library/Application Support/Claude-3p`, Windows의 `%APPDATA%/Claude-3p`에 작성합니다.
+  원격 커넥터는 애플리케이션에서 구성하세요.
 - Cline은 기본 VS Code Stable 프로필을 대상으로 하며, Cline CLI나 다른 IDE는
   대상이 아닙니다.
 - Copilot CLI 항목에는 `tools`가 작성됩니다: [도구 정책](#tool-policy)이 허용하는
@@ -341,7 +344,7 @@ mode에서는 프로젝트에 MCP 파일이 있거나 client가 전역적으로 
   유지합니다. Skillshare는 기본 프로필의 파일을 관리합니다.
 
 환경 참조는 Amp, Copilot CLI, Factory, Gemini CLI, Hermes Agent, Kiro, Muse Code(`env`만), OpenClaw(대문자 이름만)에 대해 `${VARIABLE}`로,
-Cline과 Windsurf에 대해 `${env:VARIABLE}`로 내보내집니다. Claude Desktop, Goose,
+Cline과 Windsurf에 대해 `${env:VARIABLE}`로 내보내집니다. Claude Desktop(`claude-desktop`, `claude-desktop-3p`), Goose,
 Junie, LM Studio, Warp는 네이티브 보간이 검증되지 않았기 때문에 현재 `fromEnv`와
 `bearerToken` export를 거부합니다. 사용자 정의 자격 증명이 없는 연결을 사용하거나,
 지원되는 경우 수신 client에서 인증하세요. Skillshare는 참조를 평문으로 해석하지

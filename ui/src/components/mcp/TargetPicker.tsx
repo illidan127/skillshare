@@ -1,7 +1,7 @@
 import { Check, ChevronDown } from 'lucide-react';
 import AgentIcon from '../AgentIcon';
 import AgentStack from '../AgentStack';
-import { targetLabel } from './mcpView';
+import { isClaudeDesktopTarget, targetLabel } from './mcpView';
 
 const STACK = 6;
 
@@ -65,7 +65,7 @@ export function TargetToggles({
             aria-checked={on}
             className={`ss-tgl ${on ? 'on' : ''}`}
             onClick={() => onToggle(target, !on)}
-            disabled={disabled || (target === 'claude-desktop' && http && !on)}
+            disabled={disabled || (isClaudeDesktopTarget(target) && http && !on)}
           >
             <span className="ic">
               <AgentIcon target={target} size={20} />
@@ -74,7 +74,7 @@ export function TargetToggles({
               </i>
             </span>
             {targetLabel(target)}
-            {target === 'claude-desktop' && <span className="ss-tag">stdio</span>}
+            {isClaudeDesktopTarget(target) && <span className="ss-tag">stdio</span>}
           </button>
         );
       })}

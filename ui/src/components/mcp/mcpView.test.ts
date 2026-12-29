@@ -101,6 +101,18 @@ describe('MCP view helpers', () => {
   it('offers OpenClaw as a receiving and import target', () => {
     expect(mcpTargets).toContain('openclaw');
   });
+
+  it('offers Claude Desktop 3P as a stdio-only target with its own label', () => {
+    expect(mcpTargets).toContain('claude-desktop-3p');
+    expect(targetLabel('claude-desktop-3p')).toBe('Claude Desktop 3P');
+    expect(
+      canFollowDefaults(
+        { url: 'https://docs.example/mcp', targets: ['claude'] },
+        ['claude', 'claude-desktop-3p'],
+        ['claude'],
+      ),
+    ).toBe(false);
+  });
   it('keeps source servers and adds rows for entries only the plan removes', () => {
     const plan: MCPPlan = {
       revision: 'r',

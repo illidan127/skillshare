@@ -23,6 +23,7 @@ import {
   cleanToolPolicy,
   describeError,
   hasToolPolicy,
+  isClaudeDesktopTarget,
   targetLabel,
   usingChanges,
   keepsFollowing,
@@ -660,7 +661,7 @@ function ServerForm({
                                 : [...targets, target],
                             })
                           }
-                          disabled={saving || (target === 'claude-desktop' && http && !on)}
+                          disabled={saving || (isClaudeDesktopTarget(target) && http && !on)}
                         >
                           <span className="ic">
                             <AgentIcon target={target} size={20} />
@@ -669,7 +670,7 @@ function ServerForm({
                             </i>
                           </span>
                           {targetLabel(target)}
-                          {target === 'claude-desktop' && <span className="ss-tag">stdio</span>}
+                          {isClaudeDesktopTarget(target) && <span className="ss-tag">stdio</span>}
                           {serve && skillTargets.synced.has(target) && (
                             <span className="ss-tag">{t('mcp.serve.synced')}</span>
                           )}

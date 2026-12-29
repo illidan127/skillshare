@@ -141,7 +141,7 @@ Skillshare config. The schema is `schemas/mcp.schema.json` in the repository.
 | `global` | Global config's `mcp.servers` only. `false` loads the server in no project by default; only roots that list it under `use` get it. Default `true`. See [Share a server with chosen projects](#share-a-server-with-chosen-projects) |
 
 Client IDs are `claude`, `codex`, `cursor`, `vscode`, `opencode`, `kilocode`,
-`grok`, `antigravity`, `amp`, `claude-desktop`, `cline`, `copilot`, `factory`, `gemini`,
+`grok`, `antigravity`, `amp`, `claude-desktop`, `claude-desktop-3p`, `cline`, `copilot`, `factory`, `gemini`,
 `goose`, `hermes`, `junie`, `kiro`, `lmstudio`, `muse`, `openclaw`, `warp`, `windsurf`, `pi`, and `omp`.
 `--target` and `--from` also take `agy` and `antigravity-cli`, the names other
 commands use for the Antigravity CLI, as `antigravity`; the source stores `antigravity`.
@@ -181,7 +181,8 @@ change it to `prompt` and run `skillshare sync mcp`.
   credential) or a password in a URL, must be an environment reference in the Agent's own
   syntax that makes up the whole value, such as `${VAR}` for Claude Code or `{env:VAR}`
   for OpenCode. Plain text, or text around a reference, is refused, because the Agent's
-  file may be committed. Codex, Antigravity, Claude Desktop, Goose, Junie, LM Studio and Warp
+  file may be committed. Codex, Antigravity, the Claude Desktop targets (`claude-desktop` and
+  `claude-desktop-3p`), Goose, Junie, LM Studio and Warp
   read no references there, so their options cannot hold a credential.
 - Options for a client the server does not reach are kept and not written.
 - Import puts an Agent's native fields that have no portable form here, under that
@@ -252,6 +253,7 @@ Names such as `company-docs` work across all supported clients.
 | Antigravity (AGY) | `~/.gemini/config/mcp_config.json` | `.agents/mcp_config.json` | `mcpServers` |
 | [Amp](https://ampcode.com/docs/customize/mcp) | `~/.config/amp/settings.json` | `.amp/settings.json` | `amp.mcpServers` (literal key) |
 | [Claude Desktop](https://modelcontextprotocol.io/docs/develop/connect-local-servers) | Claude application data directory, `claude_desktop_config.json` | Global only | `mcpServers` |
+| Claude Desktop 3P | Claude 3P application data directory, `claude_desktop_config.json` | Global only | `mcpServers` |
 | [Cline](https://github.com/cline/cline/tree/main/apps/vscode/src/services/mcp) | `~/.cline/data/settings/cline_mcp_settings.json` | Global only | `mcpServers` |
 | [Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers) | `~/.copilot/mcp-config.json` | `.github/mcp.json` | `mcpServers` |
 | [Factory Droid](https://docs.factory.ai/harness/mcp) | `~/.factory/mcp.json` | `.factory/mcp.json` | `mcpServers` |
@@ -316,9 +318,11 @@ Additional client details:
   sync writes back, except a field that may hold a credential, such as the `oauth` table, which is left out with a warning. `enabled_tools` and `disabled_tools` come from the
   [tool policy](#tool-policy) and are imported into it. MCP servers that a Codex plugin bundles are configured under
   `plugins.<plugin>.mcp_servers` and are not managed here.
-- Claude Desktop file sync supports **stdio only**, on macOS and Windows.
-  Its directory is `~/Library/Application Support/Claude` on macOS and
-  `%APPDATA%/Claude` on Windows. Configure remote connectors in the application.
+- Claude Desktop (`claude-desktop`) and Claude Desktop 3P (`claude-desktop-3p`) file sync
+  support **stdio only**, on macOS and Windows. Claude Desktop uses
+  `~/Library/Application Support/Claude` on macOS and `%APPDATA%/Claude` on Windows;
+  Claude Desktop 3P uses `~/Library/Application Support/Claude-3p` and `%APPDATA%/Claude-3p`.
+  Configure remote connectors in the application.
 - Cline targets the default VS Code Stable profile, not Cline CLI or other IDEs.
 - Copilot CLI entries get `tools`: the exact tool names the
   [tool policy](#tool-policy) allows, otherwise `["*"]`. Import reads `tools` back into
@@ -406,7 +410,7 @@ Additional client details:
 Environment references are exported as `${VARIABLE}` for Amp, Copilot CLI,
 Factory, Gemini CLI, Hermes Agent, Kiro, Muse Code (`env` only) and OpenClaw (upper-case names only), and
 `${env:VARIABLE}` for Cline and Windsurf.
-Claude Desktop, Goose, Junie, LM Studio and Warp currently reject `fromEnv` and
+The Claude Desktop targets (`claude-desktop` and `claude-desktop-3p`), Goose, Junie, LM Studio and Warp currently reject `fromEnv` and
 `bearerToken` exports because their native interpolation has not been verified.
 Use connections without custom credentials or authenticate in the receiving
 client where supported. Skillshare never resolves references into plaintext.

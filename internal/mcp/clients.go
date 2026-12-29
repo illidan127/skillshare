@@ -30,20 +30,23 @@ func piAdapterPath(path string) string {
 	return filepath.Join(filepath.Dir(path), "mcp-adapter.json")
 }
 
+var claudeDesktopFormat = clientFormat{key: "mcpServers", urlKey: "url", stdioOnly: true}
+
 var clientFormats = map[string]clientFormat{
-	"pi":             {key: "mcpServers", typeKey: "transport", urlKey: "url", refPrefix: "${", globalPath: ".pi/agent/mcp.json", projectPath: ".pi/mcp.json"},
-	"omp":            {key: "mcpServers", localType: "stdio", remoteType: "http", urlKey: "url", refPrefix: "${", globalPath: ".omp/agent/mcp.json", projectPath: ".omp/mcp.json"},
-	"amp":            {key: "amp.mcpServers", urlKey: "url", refPrefix: "${", globalPath: ".config/amp/settings.json", projectPath: ".amp/settings.json"},
-	"claude-desktop": {key: "mcpServers", urlKey: "url", stdioOnly: true},
-	"cline":          {key: "mcpServers", localType: "stdio", remoteType: "streamableHttp", urlKey: "url", refPrefix: "${env:"},
-	"copilot":        {key: "mcpServers", localType: "local", remoteType: "http", urlKey: "url", refPrefix: "${", globalPath: ".copilot/mcp-config.json", projectPath: ".github/mcp.json"},
-	"factory":        {key: "mcpServers", localType: "stdio", remoteType: "http", urlKey: "url", refPrefix: "${", globalPath: ".factory/mcp.json", projectPath: ".factory/mcp.json"},
-	"gemini":         {key: "mcpServers", urlKey: "httpUrl", refPrefix: "${", globalPath: ".gemini/settings.json", projectPath: ".gemini/settings.json"},
-	"goose":          {key: "extensions", localType: "stdio", remoteType: "streamable_http", urlKey: "uri", globalPath: ".config/goose/config.yaml"},
-	"hermes":         {key: "mcp_servers", urlKey: "url", refPrefix: "${", globalPath: ".hermes/config.yaml"},
-	"junie":          {key: "mcpServers", urlKey: "url", globalPath: ".junie/mcp/mcp.json", projectPath: ".junie/mcp/mcp.json"},
-	"kiro":           {key: "mcpServers", urlKey: "url", refPrefix: "${", globalPath: ".kiro/settings/mcp.json", projectPath: ".kiro/settings/mcp.json"},
-	"lmstudio":       {key: "mcpServers", urlKey: "url", globalPath: ".lmstudio/mcp.json"},
+	"pi":                {key: "mcpServers", typeKey: "transport", urlKey: "url", refPrefix: "${", globalPath: ".pi/agent/mcp.json", projectPath: ".pi/mcp.json"},
+	"omp":               {key: "mcpServers", localType: "stdio", remoteType: "http", urlKey: "url", refPrefix: "${", globalPath: ".omp/agent/mcp.json", projectPath: ".omp/mcp.json"},
+	"amp":               {key: "amp.mcpServers", urlKey: "url", refPrefix: "${", globalPath: ".config/amp/settings.json", projectPath: ".amp/settings.json"},
+	"claude-desktop":    claudeDesktopFormat,
+	"claude-desktop-3p": claudeDesktopFormat,
+	"cline":             {key: "mcpServers", localType: "stdio", remoteType: "streamableHttp", urlKey: "url", refPrefix: "${env:"},
+	"copilot":           {key: "mcpServers", localType: "local", remoteType: "http", urlKey: "url", refPrefix: "${", globalPath: ".copilot/mcp-config.json", projectPath: ".github/mcp.json"},
+	"factory":           {key: "mcpServers", localType: "stdio", remoteType: "http", urlKey: "url", refPrefix: "${", globalPath: ".factory/mcp.json", projectPath: ".factory/mcp.json"},
+	"gemini":            {key: "mcpServers", urlKey: "httpUrl", refPrefix: "${", globalPath: ".gemini/settings.json", projectPath: ".gemini/settings.json"},
+	"goose":             {key: "extensions", localType: "stdio", remoteType: "streamable_http", urlKey: "uri", globalPath: ".config/goose/config.yaml"},
+	"hermes":            {key: "mcp_servers", urlKey: "url", refPrefix: "${", globalPath: ".hermes/config.yaml"},
+	"junie":             {key: "mcpServers", urlKey: "url", globalPath: ".junie/mcp/mcp.json", projectPath: ".junie/mcp/mcp.json"},
+	"kiro":              {key: "mcpServers", urlKey: "url", refPrefix: "${", globalPath: ".kiro/settings/mcp.json", projectPath: ".kiro/settings/mcp.json"},
+	"lmstudio":          {key: "mcpServers", urlKey: "url", globalPath: ".lmstudio/mcp.json"},
 	// Muse also reads a project .mcp.json, the file Claude Code uses; Skillshare writes only
 	// the user settings.json. A file that still keeps servers under mcp_servers keeps them there.
 	"muse":     {key: "mcpServers", localType: "stdio", remoteType: "streamable-http", urlKey: "url", refPrefix: "${", envRefsOnly: true, globalPath: ".config/muse/settings.json"},
@@ -105,12 +108,16 @@ func (s *Service) additionalClientPath(target string, format clientFormat) (stri
 			}
 			return filepath.Join(base, "hermes", "config.yaml"), nil
 		}
-	case "claude-desktop":
+	case "claude-desktop", "claude-desktop-3p":
+		dir := "Claude"
+		if target == "claude-desktop-3p" {
+			dir = "Claude-3p"
+		}
 		switch platform {
 		case "darwin":
-			return filepath.Join(home, "Library", "Application Support", "Claude", "claude_desktop_config.json"), nil
+			return filepath.Join(home, "Library", "Application Support", dir, "claude_desktop_config.json"), nil
 		case "windows":
-			return filepath.Join(appdata, "Claude", "claude_desktop_config.json"), nil
+			return filepath.Join(appdata, dir, "claude_desktop_config.json"), nil
 		default:
 			return "", fmt.Errorf("Claude Desktop MCP configuration is supported on macOS and Windows")
 		}

@@ -833,9 +833,13 @@ export const followsDefaults = (server: MCPServer) => !isShared(server) && !serv
 export const sameTargets = (a: readonly string[], b: readonly string[]) =>
   a.length === b.length && a.every((x) => b.includes(x));
 
+/** Claude Desktop variants whose config file takes stdio servers only. */
+export const isClaudeDesktopTarget = (target: string) =>
+  target === 'claude-desktop' || target === 'claude-desktop-3p';
+
 /** Whether a server reached by URL can go to these defaults: Claude Desktop's file takes stdio only. */
 export const defaultsTakeServer = (defaults: readonly string[], http: boolean) =>
-  !(http && defaults.includes('claude-desktop'));
+  !(http && defaults.some(isClaudeDesktopTarget));
 
 /**
  * Whether a server's own list can be dropped to follow the defaults. A switch-only entry keeps
@@ -878,6 +882,7 @@ export const targetLabel = (target: string) =>
     antigravity: 'Antigravity',
     amp: 'Amp',
     'claude-desktop': 'Claude Desktop',
+    'claude-desktop-3p': 'Claude Desktop 3P',
     cline: 'Cline',
     commandcode: 'Command Code',
     copilot: 'Copilot CLI',

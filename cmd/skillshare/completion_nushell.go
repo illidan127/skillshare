@@ -101,7 +101,7 @@ def "nu-complete skillshare mcp" [] {
 }
 
 def "nu-complete skillshare mcp-target" [] {
-    [claude codex cursor vscode opencode kilocode grok antigravity amp claude-desktop cline copilot factory gemini goose hermes junie kiro lmstudio muse openclaw warp windsurf pi omp]
+    [claude codex cursor vscode opencode kilocode grok antigravity amp claude-desktop claude-desktop-3p cline copilot factory gemini goose hermes junie kiro lmstudio muse openclaw warp windsurf pi omp]
 }
 
 def "nu-complete skillshare account-agent" [] {

@@ -7,17 +7,19 @@ import (
 	"testing"
 )
 
-var expandedClients = []string{"amp", "claude-desktop", "cline", "copilot", "factory", "gemini", "goose", "junie", "kiro", "lmstudio", "muse", "openclaw", "warp", "windsurf"}
+var expandedClients = []string{"amp", "claude-desktop", "claude-desktop-3p", "cline", "copilot", "factory", "gemini", "goose", "junie", "kiro", "lmstudio", "muse", "openclaw", "warp", "windsurf"}
 
 func TestExpandedScopeProtection(t *testing.T) {
 	s := testService(t)
 	s.Platform = "linux"
-	if s.ClientPaths()["claude-desktop"] != "" {
-		t.Fatal("unsupported Desktop platform exposed")
+	for _, target := range []string{"claude-desktop", "claude-desktop-3p"} {
+		if s.ClientPaths()[target] != "" {
+			t.Fatalf("unsupported Desktop platform exposed: %s", target)
+		}
 	}
 	s.Platform = "windows"
 	s.ConfigDirs = map[string]string{"appdata": filepath.Join(s.Home, "roaming"), "copilot": filepath.Join(s.Home, "copilot-custom")}
-	for target, relative := range map[string]string{"claude-desktop": "roaming/Claude/claude_desktop_config.json", "goose": "roaming/Block/goose/config/config.yaml", "copilot": "copilot-custom/mcp-config.json"} {
+	for target, relative := range map[string]string{"claude-desktop": "roaming/Claude/claude_desktop_config.json", "claude-desktop-3p": "roaming/Claude-3p/claude_desktop_config.json", "goose": "roaming/Block/goose/config/config.yaml", "copilot": "copilot-custom/mcp-config.json"} {
 		path, err := s.nativePath(target)
 		if err != nil || path != filepath.Join(s.Home, relative) {
 			t.Fatalf("%s: %s %v", target, path, err)
@@ -56,7 +58,7 @@ func TestExpandedNativeDialects(t *testing.T) {
 			t.Fatal("Amp must use a literal dotted key")
 		}
 	}
-	for _, target := range []string{"claude-desktop", "goose", "junie", "lmstudio", "warp"} {
+	for _, target := range []string{"claude-desktop", "claude-desktop-3p", "goose", "junie", "lmstudio", "warp"} {
 		if _, err := Render(target, Server{Command: "tool", Env: map[string]Value{"KEY": {FromEnv: "KEY"}}}); err == nil {
 			t.Errorf("unverified interpolation: %s", target)
 		}
@@ -71,6 +73,12 @@ func TestExpandedNativeDialects(t *testing.T) {
 	if err != nil || len(items[0].Problems) == 0 {
 		t.Fatal("Gemini SSE imported as HTTP")
 	}
+	for target, label := range map[string]string{"claude-desktop": "Claude Desktop", "claude-desktop-3p": "Claude Desktop 3P"} {
+		items, err := Import(target, []byte(`{"mcpServers":{"remote":{"url":"https://example.com/mcp"}}}`), "")
+		if err != nil || len(items) != 1 || len(items[0].Problems) == 0 || !strings.Contains(items[0].Problems[0], label+" config files") {
+			t.Errorf("%s remote import problem: %+v %v", target, items, err)
+		}
+	}
 	items, err = Import("", []byte(`{"httpUrl":"https://example.com/mcp"}`), "docs")
 	if err != nil || len(items[0].Problems) != 0 || items[0].Server.URL == "" {
 		t.Fatalf("Gemini paste: %+v %v", items, err)
@@ -82,7 +90,7 @@ func TestExpandedClientRoundTrip(t *testing.T) {
 		t.Run(target, func(t *testing.T) {
 			for _, server := range []Server{{Command: "npx", Args: []string{"-y", "@playwright/mcp@latest"}}, {URL: "https://example.com/mcp"}} {
 				entry, err := Render(target, server)
-				if target == "claude-desktop" && server.URL != "" {
+				if (target == "claude-desktop" || target == "claude-desktop-3p") && server.URL != "" {
 					if err == nil {
 						t.Fatal("Desktop remote file config accepted")
 					}
@@ -176,7 +184,7 @@ func TestExpandedClientPaths(t *testing.T) {
 	s := testService(t)
 	s.Platform = "darwin"
 	want := map[string]string{
-		"amp": ".config/amp/settings.json", "claude-desktop": "Library/Application Support/Claude/claude_desktop_config.json",
+		"amp": ".config/amp/settings.json", "claude-desktop": "Library/Application Support/Claude/claude_desktop_config.json", "claude-desktop-3p": "Library/Application Support/Claude-3p/claude_desktop_config.json",
 		"cline":   ".cline/data/settings/cline_mcp_settings.json",
 		"copilot": ".copilot/mcp-config.json", "factory": ".factory/mcp.json", "gemini": ".gemini/settings.json",
 		"goose": ".config/goose/config.yaml", "junie": ".junie/mcp/mcp.json", "kiro": ".kiro/settings/mcp.json",
@@ -189,7 +197,7 @@ func TestExpandedClientPaths(t *testing.T) {
 		}
 	}
 	s.ProjectRoot = t.TempDir()
-	for _, target := range []string{"claude-desktop", "cline", "goose", "lmstudio", "muse", "windsurf"} {
+	for _, target := range []string{"claude-desktop", "claude-desktop-3p", "cline", "goose", "lmstudio", "muse", "windsurf"} {
 		if _, err := s.nativePath(target); err == nil {
 			t.Errorf("unsupported project path: %s", target)
 		}

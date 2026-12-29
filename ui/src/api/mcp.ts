@@ -11,6 +11,7 @@ export const mcpTargets = [
   'antigravity',
   'amp',
   'claude-desktop',
+  'claude-desktop-3p',
   'cline',
   'copilot',
   'factory',

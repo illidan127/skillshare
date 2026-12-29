@@ -84,6 +84,7 @@ const colored: Record<string, string> = {
   'antigravity-cli': antigravityColor,
   claude: claudecodeColor,
   'claude-desktop': claudeColor,
+  'claude-desktop-3p': claudeColor,
   codearts: huaweiColor,
   codebuddy: codebuddyColor,
   codex: codexColor,

@@ -8,7 +8,7 @@ MCP 讓一個 Agent 能使用其他程式或服務提供的工具。Skillshare �
 就會為每個支援的 Agent 寫入其原生設定檔。它不會執行 gateway，也不會保留背景伺服器持續運作。
 
 支援的 MCP client 包含 Claude Code、Codex（CLI、IDE 擴充功能與 ChatGPT 桌面應用程式共用同一份設定）、
-Cursor、VS Code、OpenCode、Kilo Code、Grok CLI、Antigravity（AGY）、Amp、Claude Desktop、
+Cursor、VS Code、OpenCode、Kilo Code、Grok CLI、Antigravity（AGY）、Amp、Claude Desktop、Claude Desktop 3P、
 Cline、Copilot CLI、Factory、Gemini CLI、Goose、Hermes Agent、Junie、Kiro、LM Studio、Muse Code、OpenClaw、Warp 與 Windsurf，
 以及透過[內建 MCP](/docs/reference/commands/mcp#pi) 支援的 Pi ≥ 0.99.0。
 [目的地與驗證限制](/docs/reference/commands/mcp#native-destinations)請參閱該頁。

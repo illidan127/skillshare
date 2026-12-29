@@ -86,7 +86,11 @@ func normalizeClientImport(target string, entry map[string]any, c *Candidate) {
 		}
 	}
 	if format.stdioOnly && entry["url"] != nil {
-		c.Problems = append(c.Problems, "Claude Desktop config files support only stdio servers")
+		label := "Claude Desktop"
+		if target == "claude-desktop-3p" {
+			label = "Claude Desktop 3P"
+		}
+		c.Problems = append(c.Problems, label+" config files support only stdio servers")
 	}
 }
 

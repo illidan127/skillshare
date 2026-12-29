@@ -166,9 +166,11 @@ func TestCompletion_MCPCheck_AllShells(t *testing.T) {
 		result.AssertOutputContains(t, "accept-tools")
 		// Match the MCP client list, rather than Hermes's and OpenClaw's independent skill/plugin target lists.
 		if shell == "powershell" {
+			result.AssertOutputContains(t, "'claude-desktop', 'claude-desktop-3p', 'cline'")
 			result.AssertOutputContains(t, "'goose', 'hermes', 'junie'")
 			result.AssertOutputContains(t, "'lmstudio', 'muse', 'openclaw', 'warp'")
 		} else {
+			result.AssertOutputContains(t, "claude-desktop claude-desktop-3p cline")
 			result.AssertOutputContains(t, "goose hermes junie")
 			result.AssertOutputContains(t, "lmstudio muse openclaw warp")
 		}

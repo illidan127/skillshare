@@ -107,7 +107,7 @@ Add、edit、remove 與 import 在 **Save and sync** 或 **Save only** 之前會
 | `global` | 只限 global config 的 `mcp.servers`。`false` 表示預設不在任何 project 載入，只有在 `use` 中列出它的 root 才會載入。預設為 `true`。參見[與指定的 projects 共用 server](#share-a-server-with-chosen-projects) |
 
 Client ID 有 `claude`、`codex`、`cursor`、`vscode`、`opencode`、`kilocode`、
-`grok`、`antigravity`、`amp`、`claude-desktop`、`cline`、`copilot`、`factory`、`gemini`、
+`grok`、`antigravity`、`amp`、`claude-desktop`、`claude-desktop-3p`、`cline`、`copilot`、`factory`、`gemini`、
 `goose`、`hermes`、`junie`、`kiro`、`lmstudio`、`muse`、`openclaw`、`warp`、`windsurf`、`pi` 與 `omp`。
 `--target` 與 `--from` 也接受 `agy` 與 `antigravity-cli`（其他指令對 Antigravity CLI 的稱呼），
 並視為 `antigravity`；source 中儲存的是 `antigravity`。
@@ -140,7 +140,7 @@ servers:
 - 憑證（欄位名稱含 token、secret、password、API key、authorization、credential，或 URL 中帶密碼）
   必須使用該 Agent 自己語法的環境變數參照，例如 Claude Code 用 `${VAR}`、OpenCode 用
   `{env:VAR}`，且整個值必須就是參照。Agent 的檔案可能會被 commit，因此明文或參照前後帶有文字的值會被拒絕。
-  Codex、Antigravity、Claude Desktop、Goose、Junie、LM Studio 與 Warp 不會讀取那裡的參照，所以它們的 options 不能放憑證。
+  Codex、Antigravity、Claude Desktop（`claude-desktop` 與 `claude-desktop-3p`）、Goose、Junie、LM Studio 與 Warp 不會讀取那裡的參照，所以它們的 options 不能放憑證。
 - 該 server 觸及不到的 client 的 options 會被保留，但不會寫入。
 - import 會把 Agent 的原生欄位中此處沒有可攜式形式的部分，放在該 Agent 的 ID 下，例如 Claude Code 的 `alwaysLoad` 會放在 `options.claude` 下。名稱（或其內部名稱）看起來是憑證的欄位（`auth`、`key`、`token`、`secret`、`bearer`、`cookie` 等），以及上述規則拒絕的欄位，會顯示警告並被省略。未指定 `--from` 匯入的檔案或貼上的文字，或在 dashboard 貼上 JSON 且 **From** 維持 **Any Agent** 時，格式是推測出來的，因此原生欄位會列為警告並被省略。
 - 當 sync 重新建立項目時，例如重新命名之後，會再次寫入這些欄位。
@@ -201,6 +201,7 @@ skillshare mcp edit docs --target claude   # 恢復同步
 | Antigravity (AGY) | `~/.gemini/config/mcp_config.json` | `.agents/mcp_config.json` | `mcpServers` |
 | [Amp](https://ampcode.com/docs/customize/mcp) | `~/.config/amp/settings.json` | `.amp/settings.json` | `amp.mcpServers`（字面鍵值） |
 | [Claude Desktop](https://modelcontextprotocol.io/docs/develop/connect-local-servers) | Claude 應用程式資料目錄下的 `claude_desktop_config.json` | 僅限 Global | `mcpServers` |
+| Claude Desktop 3P | Claude 3P 應用程式資料目錄下的 `claude_desktop_config.json` | 僅限 Global | `mcpServers` |
 | [Cline](https://github.com/cline/cline/tree/main/apps/vscode/src/services/mcp) | `~/.cline/data/settings/cline_mcp_settings.json` | 僅限 Global | `mcpServers` |
 | [Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers) | `~/.copilot/mcp-config.json` | `.github/mcp.json` | `mcpServers` |
 | [Factory Droid](https://docs.factory.ai/harness/mcp) | `~/.factory/mcp.json` | `.factory/mcp.json` | `mcpServers` |
@@ -262,7 +263,9 @@ Dashboard 只會提供目前 scope 與主機平台可用的目的地。每個 se
   `plugins.<plugin>.mcp_servers` 下，不受此處管理。
 - Claude Desktop 的檔案同步僅支援 **stdio**，僅限 macOS 與 Windows。
   其目錄在 macOS 上為 `~/Library/Application Support/Claude`，在 Windows 上為
-  `%APPDATA%/Claude`。遠端連接器請在應用程式內設定。
+  `%APPDATA%/Claude`。`claude-desktop-3p` 以相同格式寫入 macOS 的
+  `~/Library/Application Support/Claude-3p` 與 Windows 的 `%APPDATA%/Claude-3p`。
+  遠端連接器請在應用程式內設定。
 - Cline 只作用於預設的 VS Code Stable profile，不含 Cline CLI 或其他 IDE。
 - Copilot CLI 項目會寫入 `tools`：[工具政策](#tool-policy)允許的完整工具名稱，
   否則為 `["*"]`。匯入時會把 `tools` 讀回政策中。若存在 project 層級的 `.mcp.json`，sync 會停止，因為 Copilot 會優先讀取該
@@ -304,7 +307,7 @@ Dashboard 只會提供目前 scope 與主機平台可用的目的地。每個 se
 
 環境參照的匯出格式，對 Amp、Copilot CLI、
 Factory、Gemini CLI、Hermes Agent、Kiro、Muse Code（僅限 `env`）與 OpenClaw（僅限大寫名稱）為 `${VARIABLE}`，對 Cline 與 Windsurf 為 `${env:VARIABLE}`。
-Claude Desktop、Goose、Junie、LM Studio 與 Warp 目前拒絕 `fromEnv` 與
+Claude Desktop（`claude-desktop` 與 `claude-desktop-3p`）、Goose、Junie、LM Studio 與 Warp 目前拒絕 `fromEnv` 與
 `bearerToken` 的匯出，因為它們的原生插值行為尚未驗證。
 請使用不含自訂憑證的連線，或在支援的接收端 client 中自行驗證。
 Skillshare 絕不會將參照解析為明文。

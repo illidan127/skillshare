@@ -11,7 +11,7 @@ Nó không chạy một gateway hay giữ một máy chủ nền luôn hoạt đ
 
 Các client MCP được hỗ trợ bao gồm Claude Code, Codex (CLI, tiện ích mở rộng IDE và
 ứng dụng máy tính ChatGPT dùng chung một cấu hình), Cursor, VS Code, OpenCode,
-Kilo Code, Grok CLI, Antigravity (AGY), Amp, Claude Desktop, Cline, Copilot CLI, Factory,
+Kilo Code, Grok CLI, Antigravity (AGY), Amp, Claude Desktop (và Claude Desktop 3P), Cline, Copilot CLI, Factory,
 Gemini CLI, Goose, Hermes Agent, Junie, Kiro, LM Studio, Muse Code, OpenClaw, Warp và Windsurf, cùng Pi ≥ 0.99.0 qua
 [MCP tích hợp sẵn](/docs/reference/commands/mcp#pi) của nó. Xem
 [giới hạn đích và xác thực](/docs/reference/commands/mcp#native-destinations)

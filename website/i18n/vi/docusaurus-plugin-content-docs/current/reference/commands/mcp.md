@@ -141,7 +141,7 @@ cấu hình Skillshare. Schema là `schemas/mcp.schema.json` trong repo.
 | `global` | Chỉ `mcp.servers` của cấu hình toàn cục. `false` tải máy chủ trong không dự án nào theo mặc định; chỉ các thư mục gốc liệt kê nó dưới `use` mới nhận được nó. Mặc định `true`. Xem [Chia sẻ máy chủ với các dự án đã chọn](#share-a-server-with-chosen-projects) |
 
 ID client là `claude`, `codex`, `cursor`, `vscode`, `opencode`, `kilocode`,
-`grok`, `antigravity`, `amp`, `claude-desktop`, `cline`, `copilot`, `factory`, `gemini`,
+`grok`, `antigravity`, `amp`, `claude-desktop`, `claude-desktop-3p`, `cline`, `copilot`, `factory`, `gemini`,
 `goose`, `hermes`, `junie`, `kiro`, `lmstudio`, `muse`, `openclaw`, `warp`, `windsurf`, `pi` và `omp`.
 `--target` và `--from` cũng nhận `agy` và `antigravity-cli`, các tên mà các lệnh khác
 dùng cho Antigravity CLI, dưới dạng `antigravity`; source lưu `antigravity`.
@@ -181,7 +181,7 @@ hãy đổi nó thành `prompt` và chạy `skillshare sync mcp`.
   credential) hoặc một mật khẩu trong URL, phải là một tham chiếu môi trường trong cú pháp riêng của Agent
   tạo thành toàn bộ giá trị, chẳng hạn `${VAR}` cho Claude Code hoặc `{env:VAR}`
   cho OpenCode. Văn bản thường, hoặc văn bản xung quanh một tham chiếu, bị từ chối, vì file của Agent
-  có thể được commit. Codex, Antigravity, Claude Desktop, Goose, Junie, LM Studio và Warp
+  có thể được commit. Codex, Antigravity, Claude Desktop (`claude-desktop` và `claude-desktop-3p`), Goose, Junie, LM Studio và Warp
   không đọc tham chiếu nào ở đó, vì vậy các tùy chọn của chúng không thể chứa thông tin xác thực.
 - Các tùy chọn cho một client mà máy chủ không đến được được giữ lại và không được ghi.
 - Import đưa các trường gốc của một Agent không có dạng di động vào đây, dưới ID của
@@ -252,6 +252,7 @@ Các tên như `company-docs` hoạt động trên mọi client được hỗ tr
 | Antigravity (AGY) | `~/.gemini/config/mcp_config.json` | `.agents/mcp_config.json` | `mcpServers` |
 | [Amp](https://ampcode.com/docs/customize/mcp) | `~/.config/amp/settings.json` | `.amp/settings.json` | `amp.mcpServers` (khóa nguyên văn) |
 | [Claude Desktop](https://modelcontextprotocol.io/docs/develop/connect-local-servers) | Thư mục dữ liệu ứng dụng Claude, `claude_desktop_config.json` | Chỉ toàn cục | `mcpServers` |
+| Claude Desktop 3P | Thư mục dữ liệu ứng dụng Claude 3P, `claude_desktop_config.json` | Chỉ toàn cục | `mcpServers` |
 | [Cline](https://github.com/cline/cline/tree/main/apps/vscode/src/services/mcp) | `~/.cline/data/settings/cline_mcp_settings.json` | Chỉ toàn cục | `mcpServers` |
 | [Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers) | `~/.copilot/mcp-config.json` | `.github/mcp.json` | `mcpServers` |
 | [Factory Droid](https://docs.factory.ai/harness/mcp) | `~/.factory/mcp.json` | `.factory/mcp.json` | `mcpServers` |
@@ -318,7 +319,9 @@ Chi tiết client bổ sung:
   `plugins.<plugin>.mcp_servers` và không được quản lý ở đây.
 - Sync file Claude Desktop hỗ trợ **chỉ stdio**, trên macOS và Windows.
   Thư mục của nó là `~/Library/Application Support/Claude` trên macOS và
-  `%APPDATA%/Claude` trên Windows. Cấu hình các trình kết nối từ xa trong ứng dụng.
+  `%APPDATA%/Claude` trên Windows. `claude-desktop-3p` ghi cùng định dạng vào
+  `~/Library/Application Support/Claude-3p` trên macOS và `%APPDATA%/Claude-3p` trên Windows.
+  Cấu hình các trình kết nối từ xa trong ứng dụng.
 - Cline nhắm đến hồ sơ VS Code Stable mặc định, không phải Cline CLI hoặc các IDE khác.
 - Các mục Copilot CLI nhận `tools`: các tên công cụ chính xác mà
   [chính sách công cụ](#tool-policy) cho phép, nếu không là `["*"]`. Import đọc `tools` lại vào
@@ -406,7 +409,7 @@ Chi tiết client bổ sung:
 Các tham chiếu môi trường được xuất dưới dạng `${VARIABLE}` cho Amp, Copilot CLI,
 Factory, Gemini CLI, Hermes Agent, Kiro, Muse Code (chỉ `env`) và OpenClaw (chỉ các tên chữ hoa), và
 `${env:VARIABLE}` cho Cline và Windsurf.
-Claude Desktop, Goose, Junie, LM Studio và Warp hiện từ chối xuất `fromEnv` và
+Claude Desktop (`claude-desktop` và `claude-desktop-3p`), Goose, Junie, LM Studio và Warp hiện từ chối xuất `fromEnv` và
 `bearerToken` vì nội suy gốc của chúng chưa được xác minh.
 Dùng các connection không có thông tin xác thực tùy chỉnh hoặc xác thực trong client nhận
 nơi được hỗ trợ. Skillshare không bao giờ giải quyết các tham chiếu thành văn bản thường.

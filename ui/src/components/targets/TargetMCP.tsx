@@ -10,6 +10,7 @@ import {
   describeMessage,
   mcpOrder,
   followsDefaults,
+  isClaudeDesktopTarget,
   reachOf,
   serverCount,
   writes,
@@ -189,7 +190,7 @@ export default function TargetMCP({ name, data }: { name: string; data: MCPList 
               </>
             );
             // Claude Desktop reads stdio servers only; a server gone from the source has nothing to select.
-            return !s || (name === 'claude-desktop' && http && !on) ? (
+            return !s || (isClaudeDesktopTarget(name) && http && !on) ? (
               <div key={server} className="ss-r !min-h-[42px]">
                 {cells}
               </div>

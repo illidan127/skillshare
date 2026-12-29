@@ -108,7 +108,7 @@ Add、edit、remove、import では、**Save and sync** または **Save only** 
 | `global` | global config の `mcp.servers` のみ。`false` にすると、サーバーはデフォルトではどの project にも読み込まれず、`use` に列挙した root だけが受け取る。デフォルトは `true`。[選んだ project とサーバーを共有する](#share-a-server-with-chosen-projects)を参照 |
 
 クライアント ID は `claude`、`codex`、`cursor`、`vscode`、`opencode`、`kilocode`、
-`grok`、`antigravity`、`amp`、`claude-desktop`、`cline`、`copilot`、`factory`、`gemini`、
+`grok`、`antigravity`、`amp`、`claude-desktop`、`claude-desktop-3p`、`cline`、`copilot`、`factory`、`gemini`、
 `goose`、`hermes`、`junie`、`kiro`、`lmstudio`、`muse`、`openclaw`、`warp`、`windsurf`、`pi`、`omp` です。
 `--target` と `--from` は、他のコマンドが Antigravity CLI に使う名前 `agy` と `antigravity-cli` も
 `antigravity` として受け付けます。source には `antigravity` が保存されます。
@@ -143,7 +143,7 @@ servers:
   または URL 内のパスワード）は、その Agent 自身の書式による環境変数参照にする必要があります。
   値全体が参照である必要があります。例: Claude Code なら `${VAR}`、OpenCode なら `{env:VAR}`。
   Agent のファイルはコミットされることがあるため、平文や参照の前後に文字がある値は拒否されます。
-  Codex、Antigravity、Claude Desktop、Goose、Junie、LM Studio、Warp はそこで参照を読まないため、その options に認証情報は置けません。
+  Codex、Antigravity、Claude Desktop（`claude-desktop` と `claude-desktop-3p`）、Goose、Junie、LM Studio、Warp はそこで参照を読まないため、その options に認証情報は置けません。
 - サーバーが届かないクライアントの options は保持され、書き込まれません。
 - Import は、ここにポータブルな形式がない Agent のネイティブフィールドを、その Agent の ID の下に置きます。たとえば Claude Code の `alwaysLoad` は `options.claude` の下に入ります。名前（または内部の名前）が認証情報を示すフィールド（`auth`、`key`、`token`、`secret`、`bearer`、`cookie` など）と、上記のルールで拒否されるフィールドは、警告付きで除外されます。`--from` を指定せずにインポートしたファイルや貼り付けたテキスト、またはダッシュボードで **From** を **Any Agent** のまま貼り付けた JSON は形式を推測するため、そのネイティブフィールドは警告として一覧表示され、除外されます。
 - sync は、リネームの後などにエントリを作り直すとき、そのフィールドを再び書き込みます。
@@ -204,6 +204,7 @@ Grok の場合、名前は文字またはアンダースコアで始まり、文
 | Antigravity (AGY) | `~/.gemini/config/mcp_config.json` | `.agents/mcp_config.json` | `mcpServers` |
 | [Amp](https://ampcode.com/docs/customize/mcp) | `~/.config/amp/settings.json` | `.amp/settings.json` | `amp.mcpServers`（リテラルキー） |
 | [Claude Desktop](https://modelcontextprotocol.io/docs/develop/connect-local-servers) | Claude のアプリケーションデータディレクトリ、`claude_desktop_config.json` | Global のみ | `mcpServers` |
+| Claude Desktop 3P | Claude 3P のアプリケーションデータディレクトリ、`claude_desktop_config.json` | Global のみ | `mcpServers` |
 | [Cline](https://github.com/cline/cline/tree/main/apps/vscode/src/services/mcp) | `~/.cline/data/settings/cline_mcp_settings.json` | Global のみ | `mcpServers` |
 | [Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers) | `~/.copilot/mcp-config.json` | `.github/mcp.json` | `mcpServers` |
 | [Factory Droid](https://docs.factory.ai/harness/mcp) | `~/.factory/mcp.json` | `.factory/mcp.json` | `mcpServers` |
@@ -237,7 +238,9 @@ JSON エントリは、そのファイル自体のインデントに合わせて
   `http_headers_helper`、承認モード、タイムアウト、`oauth` テーブルにはポータブルな形式がありません。インポートではこれらを [`options.codex`](#agent-options) の下に置き、sync がそれを書き戻します。ただし、`oauth` テーブルのように認証情報を含みうるフィールドは警告付きで除外されます。`enabled_tools` と `disabled_tools` は[ツールポリシー](#tool-policy)から書き込まれ、インポート時もそこに取り込まれます。Codex の plugin が同梱する MCP サーバーは `plugins.<plugin>.mcp_servers` の下に設定され、ここでは管理されません。
 - Claude Desktop のファイル sync は macOS と Windows で **stdio のみ**に対応します。
   ディレクトリは macOS では `~/Library/Application Support/Claude`、
-  Windows では `%APPDATA%/Claude` です。リモートコネクタはアプリケーション内で設定してください。
+  Windows では `%APPDATA%/Claude` です。`claude-desktop-3p` は同じ形式を macOS の
+  `~/Library/Application Support/Claude-3p`、Windows の `%APPDATA%/Claude-3p` に書き込みます。
+  リモートコネクタはアプリケーション内で設定してください。
 - Cline はデフォルトの VS Code Stable プロファイルを対象とし、Cline CLI や他の IDE は対象外です。
 - Copilot CLI のエントリには `tools` が書き込まれます。[ツールポリシー](#tool-policy)が許可する完全一致のツール名で、それがなければ `["*"]` です。インポートでは `tools` をポリシーに読み戻します。project の `.mcp.json` が存在する場合、Copilot はその ファイルを `.github/mcp.json` より先に読み込むため sync は停止します。先にファイルを統合してください。
   project mode で Claude Code と Copilot CLI を同時に選択することも、いずれかのファイルを書き込む前にブロックされます。これらのクライアントの一方には global mode を使ってください。
@@ -259,7 +262,7 @@ JSON エントリは、そのファイル自体のインデントに合わせて
 - VS Code は、デフォルト以外の各プロファイルについて `User/profiles/` 以下に別々の `mcp.json` を保持します。Skillshare はデフォルトプロファイルのファイルを管理します。
 
 環境変数参照は、Amp、Copilot CLI、Factory、Gemini CLI、Hermes Agent、Kiro、Muse Code（`env` のみ）、OpenClaw（大文字の名前のみ）については `${VARIABLE}` として、Cline と Windsurf については `${env:VARIABLE}` としてエクスポートされます。
-Claude Desktop、Goose、Junie、LM Studio、Warp は、そのネイティブな変数展開が検証されていないため、現時点では `fromEnv` と
+Claude Desktop（`claude-desktop` と `claude-desktop-3p`）、Goose、Junie、LM Studio、Warp は、そのネイティブな変数展開が検証されていないため、現時点では `fromEnv` と
 `bearerToken` のエクスポートを拒否します。カスタム認証情報を使わない接続を利用するか、対応している受け取り側クライアントで認証してください。Skillshare は参照を平文に解決することは決してありません。
 
 Muse Code は、サーバーを他の設定と同じ `settings.json` に保持し、`$XDG_CONFIG_HOME` が設定されている場合は
